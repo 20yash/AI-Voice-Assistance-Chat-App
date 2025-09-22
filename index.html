@@ -1,0 +1,366 @@
+<!-- <!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simple Voice Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 20px;
+    }
+    .controls {
+      margin-bottom: 15px;
+    }
+    button {
+      padding: 10px 20px;
+      margin-right: 10px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .chat-box {
+      border: 1px solid #ddd;
+      background: #fff;
+      padding: 15px;
+      border-radius: 5px;
+      max-width: 500px;
+      margin-top: 15px;
+    }
+    .question {
+      background: #e7f0ff;
+      padding: 8px;
+      border-radius: 5px;
+      margin-bottom: 8px;
+    }
+    .answer {
+      background: #e8ffe7;
+      padding: 8px;
+      border-radius: 5px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>AI Voice Assistant</h1>
+
+  <div class="controls">
+    <button id="start">Start</button>
+    <button id="stop" >Stop</button>
+  </div>
+
+  <div class="container chats" id="chats">
+    <h2>Your Response</h2>
+    <div class="question">Q: Your Question Here?</div>
+    <div class="answer">A: Response will Appear Here!</div>
+  </div>
+  <hr>
+
+
+
+  <script>
+
+
+    async function postData(url="",data ={})
+    {
+      const response = await fetch(url,{
+        method:"POST",
+        mode:"cors",
+        cache:"no-cache",
+        credentials:"same-origin",
+        headers:{
+         "Content-Type":"application/json"
+        },
+        redirect:"follow",
+        referrerPolicy:"no-referrer",
+        body:JSON.stringify(data),
+      });
+      return response.json();
+    }
+
+
+
+
+
+    const populateUsingGpt = (input)=>{      
+      postData("http://localhost:3000/api",{input:input}).then((data)=>{
+      console.log(data.message);
+      document.querySelector(".chats").innerHTML= document.querySelector(".chats").innerHTML +
+                                                  `<div>Question:${input}</div>
+                                                  <div>Answer:${data.message}</div>
+                                                  <hr>`
+      });
+    }
+
+
+
+    let speech = true;
+    let globalTranscript;
+    window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const recognition = new SpeechRecognition();
+    recognition.interimResults = true;
+
+    // const words = document.querySelector('.words');
+    // words.appendChild(p);
+
+
+    recognition.addEventListener('result',e=>{
+      const transcript = Array.from(e.results)
+                              .map(result =>result[0])
+                              .map(result => result.transcript)
+                              .join('')
+      globalTranscript = transcript
+    });
+
+
+
+
+
+    
+
+
+    
+    // start.addEventListener("click",()=>{
+    //   recognition.start()
+    //   console.log(globalTranscript);
+    //   return
+    //   input = "getSpeech()"
+    //   postData("http://localhost:3000/api",{input:input}).then((data)=>{
+    //   console.log(data.message);
+    //   document.querySelector(".chats").innerHTML= document.querySelector(".chats").innerHTML +
+    //                                               `<div>Question:${input},</div>
+    //                                                 <div>Answer:${data.message}</div>`
+    // });
+    // })
+
+
+
+
+
+
+
+
+     start.addEventListener("click",()=>{
+      if(speech == true){
+      recognition.start();
+      recognition.addEventListener('end',()=>{
+     
+        if(globalTranscript !== ""){
+        console.log(globalTranscript)
+        populateUsingGpt(globalTranscript);
+        }
+
+           globalTranscript = "";
+
+      })
+    }
+    
+    });
+  
+    
+    
+
+
+
+
+
+
+  </script>
+
+</body>
+</html>  -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Voice Assistant Chat</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 500px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 15px;
+      background: #007bff;
+      color: white;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    .chat-box {
+      flex: 1;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: 400px;
+    }
+
+    .chat-bubble {
+      padding: 10px 15px;
+      border-radius: 20px;
+      max-width: 80%;
+      word-wrap: break-word;
+      line-height: 1.4;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: #007bff;
+      color: white;
+      border-bottom-right-radius: 0;
+    }
+
+    .ai {
+      align-self: flex-start;
+      background: #e5e5ea;
+      color: black;
+      border-bottom-left-radius: 0;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      padding: 10px;
+      gap: 10px;
+      border-top: 1px solid #ddd;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="chat-container">
+    <div class="header">AI Voice Assistant</div>
+    <div class="chat-box" id="chats">
+      Chat messages will appear here 
+  </div>
+    <div class="controls">
+      <button id="start">Start</button>
+      <button id="stop">Stop</button>
+    </div>
+  </div>
+
+  <script>
+    async function postData(url = "", data = {}) {
+      const response = await fetch(url, {
+        method: "POST",
+        mode: "cors",
+        cache: "no-cache",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        redirect: "follow",
+        referrerPolicy: "no-referrer",
+        body: JSON.stringify(data),
+      });
+      return response.json();
+    }
+
+    const populateUsingGpt = (input) => {
+      // Show user message
+      const chatBox = document.getElementById("chats");
+      const userDiv = document.createElement("div");
+      userDiv.classList.add("chat-bubble", "user");
+      userDiv.textContent = input;
+      chatBox.appendChild(userDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // Get AI response
+      postData("http://localhost:3000/api", { input: input }).then((data) => {
+        const aiDiv = document.createElement("div");
+        aiDiv.classList.add("chat-bubble", "ai");
+        aiDiv.textContent = data.message;
+        chatBox.appendChild(aiDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      });
+    };
+
+    let globalTranscript = "";
+    window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const recognition = new SpeechRecognition();
+    recognition.interimResults = true;
+
+    recognition.addEventListener('result', e => {
+      const transcript = Array.from(e.results)
+        .map(result => result[0])
+        .map(result => result.transcript)
+        .join('');
+      globalTranscript = transcript;
+    });
+
+    recognition.addEventListener('end', () => {
+      if (globalTranscript.trim() !== "") {
+        populateUsingGpt(globalTranscript);
+      }
+      globalTranscript = "";
+    });
+
+    document.getElementById("start").addEventListener("click", () => {
+      recognition.start();
+    });
+
+    document.getElementById("stop").addEventListener("click", () => {
+      recognition.stop();
+    });
+  </script>
+
+</body>
+</html>
